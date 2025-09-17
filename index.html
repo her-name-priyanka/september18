@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A World of Chocolates for Priyankaaa💫</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            background: #a2d2ff;
+        }
+        canvas {
+            display: block;
+        }
+        #ui-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            text-align: center;
+            pointer-events: none;
+        }
+        .prompt {
+            background: rgba(93, 64, 55, 0.8);
+            padding: 15px 30px;
+            border-radius: 50px;
+            margin-bottom: 5%;
+            font-size: 1.2em;
+            text-shadow: 2px 2px 4px #000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+            pointer-events: auto;
+            cursor: pointer;
+            border: 2px solid #ffca28;
+        }
+        .prompt:hover {
+            background: rgba(121, 85, 72, 0.9);
+        }
+        .prompt.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: #fff3e0;
+            color: #5d4037;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 80%;
+            max-height: 80%;
+            overflow-y: auto;
+            text-align: center;
+            border: 8px solid #795548;
+        }
+        .modal-content h2 { font-size: 2em; margin-top: 0; }
+        .modal-content .close-btn {
+            float: right;
+            font-size: 2em;
+            cursor: pointer;
+        }
+        .content-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: #efebe9;
+            padding: 15px;
+            border-radius: 10px;
+            width: 250px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .card img {
+            width: 100%;
+            border-radius: 5px;
+        }
+        #loading-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #5d4037;
+            color: white;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+        }
+        #final-reveal {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, #ffca28 0%, #ff8f00 100%);
+            display: none;
+            justify-content: center; align-items: center;
+            text-align: center;
+            flex-direction: column;
+            z-index: 200;
+            color: #5d4037;
+        }
+        #final-reveal h1 { font-size: 5em; }
+        #final-reveal p { font-size: 2em; max-width: 600px; }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">Loading the Sweet World...</div>
+
+    <div id="ui-container">
+        <div id="prompt-start" class="prompt">Click to Begin Your Chocolate Land Adventure Priyankaaa💫</div>
+        <div id="prompt-forest" class="prompt">Explore the Gummy Bear Forest</div>
+        <div id="prompt-river" class="prompt">Cross the River of Dreams Made of Sugar & Smiles</div>
+        <div id="prompt-volcano" class="prompt">Discover the Final Surprise, Priyankaaa💫</div>
+    </div>
+    
+    <div id="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-title"></h2>
+            <div id="modal-body" class="content-grid"></div>
+        </div>
+    </div>
+
+    <div id="final-reveal">
+        <h1 id="final-title"></h1>
+        <p id="final-subtitle"></p>
+    </div>
+
+    <canvas id="bg"></canvas>
+
+    <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.150.1/build/three.module.js",
+            "gsap": "https://unpkg.com/gsap@3.11.5/index.js"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import gsap from 'gsap';
+
+        const birthdayPerson = {
+            name: "Priyankaaa💫"
+        };
+
+        const messagesFromFriends = [
+            {
+                from: "Your favourite Chocolate Bar🍫",
+                text: "May your day be as rich, delightful, and heart-warming as the sweetest chocolate. Happy Birthday Priyankaaa💫"
+            },
+            {
+                from: "Ice Cream🍦",
+                text: "Wishing you a birthday as cool, colorful, and joyful as every scoop of ice cream."
+            },
+            {
+                from: "Cake 🎂",
+                text: "Priyankaaa💫, Your special day deserves endless layers of joy, love, and sweetness—just like the perfect cake."
+            }
+        ];
+
+        const memories = [
+            {
+                title: "Moments Yet to Come",
+                imageUrl: "https://images.pexels.com/photos/3889855/pexels-photo-3889855.jpeg?auto=compress&cs=tinysrgb&w=600"
+            },
+            {
+                title: "The Garden of Happiness",
+                imageUrl: "./gar.jpg" 
+            },
+            {
+                title: "The Rainbow of Happiness",
+                imageUrl: "./keep smiling.jpg" 
+            }
+        ];
+
+        const finalSurprise = {
+            title: "Priyankaaa💫, The Journey Ahead is Sweeter Than Ever! ",
+            subtitle: "Your story has only begun, and the best chapters are waiting ahead. May your dreams shine brighter, and may your days always taste like chocolatey happiness."
+        };
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xa2d2ff);
+        scene.fog = new THREE.Fog(0xa2d2ff, 20, 100);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+        const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg'), antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+        directionalLight.position.set(10, 20, 5);
+        directionalLight.castShadow = true;
+        scene.add(directionalLight);
+        
+        const promptStart = document.getElementById('prompt-start');
+        const promptForest = document.getElementById('prompt-forest');
+        const promptRiver = document.getElementById('prompt-river');
+        const promptVolcano = document.getElementById('prompt-volcano');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const closeBtn = document.querySelector('.close-btn');
+        let currentStep = ''; 
+
+        const groundGeo = new THREE.PlaneGeometry(200, 200);
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x6d4c41 });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        const riverGeo = new THREE.PlaneGeometry(10, 200);
+        const riverMat = new THREE.MeshStandardMaterial({ color: 0x4e342e, roughness: 0.2, metalness: 0.3 });
+        const river = new THREE.Mesh(riverGeo, riverMat);
+        river.rotation.x = -Math.PI / 2;
+        river.position.y = 0.01;
+        scene.add(river);
+
+        function createLollipop(x, z, color) {
+            const stickGeo = new THREE.CylinderGeometry(0.1, 0.1, 3, 8);
+            const stickMat = new THREE.MeshStandardMaterial({ color: 0xfffde7 });
+            const stick = new THREE.Mesh(stickGeo, stickMat);
+            stick.position.set(x, 1.5, z);
+            stick.castShadow = true;
+            scene.add(stick);
+
+            const candyGeo = new THREE.SphereGeometry(1, 16, 16);
+            const candyMat = new THREE.MeshStandardMaterial({ color: color });
+            const candy = new THREE.Mesh(candyGeo, candyMat);
+            candy.position.set(x, 3.5, z);
+            candy.castShadow = true;
+            scene.add(candy);
+        }
+
+        for(let i = 0; i < 5; i++) {
+            createLollipop(-10 - Math.random() * 5, -15 + i * 6, 0xff1744);
+            createLollipop(-15 - Math.random() * 5, -15 + i * 6, 0x00e676);
+        }
+
+        const volcanoGeo = new THREE.ConeGeometry(8, 10, 32);
+        const volcanoMat = new THREE.MeshStandardMaterial({ color: 0x3e2723 });
+        const volcano = new THREE.Mesh(volcanoGeo, volcanoMat);
+        volcano.position.set(20, 5, 20);
+        volcano.castShadow = true;
+        scene.add(volcano);
+
+        const positions = {
+            start: { cam: { x: 0, y: 25, z: 40 }, lookAt: { x: 0, y: 0, z: 0 } },
+            forest: { cam: { x: -25, y: 5, z: -10 }, lookAt: { x: -12, y: 2, z: -12 } },
+            river: { cam: { x: 5, y: 15, z: 5 }, lookAt: { x: 0, y: 0, z: 0 } },
+            volcano: { cam: { x: 15, y: 8, z: 15 }, lookAt: { x: 20, y: 5, z: 20 } }
+        };
+        camera.position.set(positions.start.cam.x, positions.start.cam.y, positions.start.cam.z);
+        camera.lookAt(positions.start.lookAt.x, positions.start.lookAt.y, positions.start.lookAt.z);
+
+        function moveCamera(targetPos, onComplete) {
+            gsap.to(camera.position, {
+                x: targetPos.cam.x, y: targetPos.cam.y, z: targetPos.cam.z,
+                duration: 2.5, ease: "power2.inOut",
+                onUpdate: () => camera.lookAt(dummyLookAt.x, dummyLookAt.y, dummyLookAt.z),
+                onComplete: onComplete
+            });
+            const dummyLookAt = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+            gsap.to(dummyLookAt, {
+                x: targetPos.lookAt.x, y: targetPos.lookAt.y, z: targetPos.lookAt.z,
+                duration: 2.5, ease: "power2.inOut"
+            });
+        }
+        
+        function hideAllPrompts() {
+            document.querySelectorAll('.prompt').forEach(p => p.classList.remove('visible'));
+        }
+
+        promptStart.addEventListener('click', () => {
+            hideAllPrompts();
+            moveCamera(positions.start, () => promptForest.classList.add('visible'));
+        });
+        
+        promptForest.addEventListener('click', () => {
+            hideAllPrompts();
+            moveCamera(positions.forest, () => {
+                currentStep = 'forest'; 
+                modalTitle.innerText = `Messages from ${birthdayPerson.name}'s favourite Sweets`;
+                modalBody.innerHTML = messagesFromFriends.map(msg => `
+                    <div class="card">
+                        <h4>From: ${msg.from}</h4>
+                        <p>${msg.text}</p>
+                    </div>
+                `).join('');
+                modal.style.display = 'flex';
+            });
+        });
+
+        promptRiver.addEventListener('click', () => {
+            hideAllPrompts();
+            moveCamera(positions.river, () => {
+                currentStep = 'river'; 
+                modalTitle.innerText = 'Dreams Made of Sugar & Smiles';
+                modalBody.innerHTML = memories.map(mem => `
+                    <div class="card">
+                        <img src="${mem.imageUrl}" alt="${mem.title}">
+                        <h4>${mem.title}</h4>
+                    </div>
+                `).join('');
+                modal.style.display = 'flex';
+            });
+        });
+        
+        promptVolcano.addEventListener('click', () => {
+            hideAllPrompts();
+            moveCamera(positions.volcano, () => {
+                document.getElementById('final-title').innerText = finalSurprise.title;
+                document.getElementById('final-subtitle').innerText = finalSurprise.subtitle;
+                gsap.to('#final-reveal', { display: 'flex', opacity: 1, duration: 1 });
+            });
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+            if (currentStep === 'forest') {
+                promptRiver.classList.add('visible');
+            } else if (currentStep === 'river') {
+                promptVolcano.classList.add('visible');
+            }
+        });
+        
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        window.addEventListener('resize', onWindowResize, false);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+        
+        document.getElementById('loading-screen').style.display = 'none';
+        promptStart.classList.add('visible');
+        animate();
+
+    </script>
+</body>
+</html>
